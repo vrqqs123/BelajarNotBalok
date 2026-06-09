@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Nada Bersama Firaas 🎵</title>
+    <style>
+        :root {
+            --primary: #ec4899; 
+            --primary-hover: #db2777;
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --success: #10b981;
+            --error: #ef4444;
+            --glass-border: rgba(236, 72, 153, 0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at top right, #31132a, transparent 40%),
+                              radial-gradient(circle at bottom left, #171133, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 3rem;
+            z-index: 100;
+        }
+
+        .logo h2 { font-size: 1.8rem; color: #fbcfe8; text-shadow: 0 0 10px rgba(236, 72, 153, 0.5); margin: 0; }
+        .logo p { font-size: 0.85rem; color: #f9a8d4; margin: 0; }
+
+        .nav-links { list-style: none; display: flex; gap: 1rem; }
+        
+        .nav-item {
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover { color: white; border-color: var(--primary); transform: translateY(-2px); }
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary), #8b5cf6);
+            color: white;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.4);
+        }
+
+        /* Main Content */
+        main {
+            padding-top: 80px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .content-section { 
+            display: none; 
+            animation: fadeIn 0.8s ease; 
+            width: 100%;
+            max-width: 900px; /* Dipersempit dikit biar teks gak terlalu manjang */
+            padding: 2rem;
+        }
+        .content-section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero Banner Tetap Dipertahankan Biar Header Gak Kosong */
+        .hero-banner {
+            width: 100%; height: 250px; border-radius: 1.5rem;
+            background-size: cover; background-position: center;
+            position: relative; margin-bottom: 3rem; display: flex;
+            align-items: flex-end; padding: 2rem; box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .hero-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.1));
+            border-radius: 1.5rem;
+        }
+
+        .hero-text { position: relative; z-index: 2; text-align: center; width: 100%; }
+        .hero-text h1 { font-size: 3.2rem; margin-bottom: 0.2rem; color: #fff; text-shadow: 2px 2px 10px rgba(0,0,0,0.8); }
+        .hero-text p { font-size: 1.3rem; color: #fbcfe8; font-style: italic; margin: 0; text-shadow: 1px 1px 5px rgba(0,0,0,0.8); }
+
+        /* Layout Kartu Teks Baru (Tanpa Gambar Pendamping) */
+        .info-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.95)); 
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); 
+            border-radius: 1.5rem;
+            padding: 3rem; 
+            margin-bottom: 2.5rem; 
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            text-align: center; /* Center judul dan teks */
+        }
+        
+        /* Aksen garis neon di atas kartu */
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, #ec4899, #8b5cf6, #ec4899);
+        }
+
+        .info-card:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(236, 72, 153, 0.2); }
+
+        .info-card h2 { 
+            display: inline-block;
+            color: #fbcfe8; 
+            margin-bottom: 1.5rem; 
+            font-size: 1.8rem; 
+            border-bottom: 2px dashed rgba(236, 72, 153, 0.5); 
+            padding-bottom: 0.5rem; 
+        }
+
+        .info-card p { 
+            margin-bottom: 1.5rem; 
+            font-size: 1.2rem; 
+            line-height: 1.9;
+            color: #e2e8f0;
+        }
+
+        /* Kotak Highlight untuk List/Penjelasan Penting */
+        .highlight-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 5px solid var(--primary);
+            border-radius: 1rem;
+            padding: 1.5rem 2rem;
+            margin: 1.5rem auto;
+            text-align: left; /* Teks list tetap rata kiri biar enak dibaca */
+        }
+
+        .highlight-box ul { 
+            margin-left: 1.5rem; 
+            font-size: 1.15rem; 
+            color: #cbd5e1; 
+            margin-bottom: 0;
+            line-height: 1.8;
+        }
+
+        .highlight-box li {
+            margin-bottom: 0.8rem;
+        }
+
+        .highlight { background: rgba(236, 72, 153, 0.2); color: #f472b6; padding: 0.2rem 0.8rem; border-radius: 0.5rem; font-weight: bold; }
+
+        /* Game Area */
+        .game-container {
+            background: rgba(30, 41, 59, 0.85); padding: 3rem; border-radius: 1.5rem;
+            border: 2px dashed var(--primary); text-align: center; margin: 0 auto; max-width: 800px;
+        }
+
+        .level-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; background: rgba(0,0,0,0.4); padding: 1rem 2rem; border-radius: 1rem; }
+        .level-title { font-size: 1.5rem; font-weight: bold; color: #fbcfe8; }
+        .hearts-container { font-size: 1.5rem; letter-spacing: 5px; }
+
+        #staff-svg { background: #fff; border-radius: 1rem; margin-bottom: 1.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        
+        .btn-container { display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center; margin-top: 1.5rem; }
+        .note-btn {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+            color: white; border: none; padding: 1rem 1.8rem; font-size: 1.3rem; font-weight: bold;
+            border-radius: 0.75rem; cursor: pointer; transition: all 0.2s; min-width: 60px;
+            box-shadow: 0 4px 15px rgba(236, 72, 153, 0.3);
+        }
+        .note-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px rgba(236, 72, 153, 0.5); }
+        
+        #feedback { font-size: 1.4rem; font-weight: bold; height: 2rem; margin-top: 1rem; transition: color 0.3s; }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            nav { flex-direction: column; padding: 1rem; gap: 1rem; }
+            .nav-links { flex-wrap: wrap; justify-content: center; }
+            main { padding-top: 140px; }
+            .info-card { padding: 2rem 1.5rem; }
+            .hero-text h1 { font-size: 2.2rem; }
+        }
+
+        /* Reward Modal */
+        #reward-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px);
+            z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #1e293b, #31132a);
+            padding: 3rem; border-radius: 2rem; border: 2px solid var(--primary);
+            text-align: center; max-width: 500px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .floating-emoji { position: absolute; font-size: 2rem; pointer-events: none; animation: floatUp 1.5s ease-out forwards; z-index: 100; }
+        @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(0.5); } 100% { opacity: 0; transform: translateY(-100px) scale(1.2); } }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <nav>
+        <div class="logo">
+            <h2>Untuk Khalista 🎵</h2>
+            <p>Buku Panduan Spesial Buat Pacarku ❤️</p>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchTab('modul1')">📖 Modul 1</li>
+            <li class="nav-item" onclick="switchTab('modul2')">⏳ Modul 2</li>
+            <li class="nav-item" onclick="switchTab('modul3')">🎼 Modul 3</li>
+            <li class="nav-item" onclick="switchTab('latihan')" style="border: 1px dashed var(--primary); background: rgba(236, 72, 153, 0.1);">🎮 Game Time!</li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- MODUL 1 -->
+        <section id="modul1" class="content-section active">
+            <div class="hero-banner" style="background-image: url('https://images.pexels.com/photos/164743/pexels-photo-164743.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="hero-overlay"></div>
+                <div class="hero-text">
+                    <h1>Rumahnya Nada-Nada 🏠</h1>
+                    <p>"Sini sayang aku ajarin rahasianya, gampang banget ini bub..."</p>
+                </div>
+            </div>
+            
+            <div class="info-card">
+                <h2>1. Apartemen Raksasa (The Grand Staff)</h2>
+                <p>Di sekolah musik, kita diajarin yang namanya <strong>Grand Staff</strong>. Bayangin ini tuh kompleks apartemen besar yang dibagi dua gedung. Gedung atas buat suara tinggi (Treble), gedung bawah buat suara nge-bass (Bass).</p>
+                <div class="highlight-box">
+                    <ul>
+                        <li>Masing-masing gedung ini punya <strong>5 lantai (Garis)</strong> dan <strong>4 kamar (Spasi)</strong>.</li>
+                        <li>Ngitungnya selalu dari bawah ya sayang, persis kayak kita lagi naik lift dari lantai dasar ke atas.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>2. Jembatan Penghubung (Middle C)</h2>
+                <p>Terus gimana cara dua gedung itu nyambung? Ada satu nada super penting namanya <span class="highlight">Middle C (Nada C Tengah)</span>. Posisinya tepat di tengah-tengah antara kunci G dan kunci F.</p>
+                <p>Middle C ini letaknya melayang pake garis bantu kecil (ledger line). Ini tuh ibarat <strong>Kamu dan Aku</strong>. Meski kunci kehidupan kita beda, Middle C ini jadi titik temu yang nyatuin dunia kita biar seimbang. *Azeek* ✨</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="note-btn" onclick="switchTab('modul2')">Ah gampang, lanjut ke Modul 2! →</button>
+            </div>
+        </section>
+
+        <!-- MODUL 2 -->
+        <section id="modul2" class="content-section">
+            <div class="hero-banner" style="background-image: url('https://images.pexels.com/photos/255379/pexels-photo-255379.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="hero-overlay"></div>
+                <div class="hero-text">
+                    <h1>Napas dan Detak Jantung 💓</h1>
+                    <p>"Lagu yang indah itu tau kapan harus lari, dan kapan harus diam..."</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>1. Detak Jantung Lagu (Time Signature)</h2>
+                <p>Di pojok kiri lagu, biasanya ada angka kayak pecahan matematika, misal <strong>4/4</strong> atau <strong>3/4</strong>. Itu bukan matematika by, itu namanya <em>Time Signature</em>. Angka ini yang nentuin gimana *mood* atau detak jantung lagu itu dari awal sampai akhir.</p>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Birama 4/4:</strong> Kayak orang lagi jalan santai. <em>Satu-dua-tiga-empat</em>. Stabil dan bikin nyaman.</li>
+                        <li><strong>Birama 3/4:</strong> Ini ketukan *Waltz* (dansa). <em>Satu-dua-tiga, satu-dua-tiga</em>. Rasanya lebih romantis dan mengayun.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>2. Tanda Titik Ajaib (Dotted Notes)</h2>
+                <p>Kalau kamu liat ada <strong>titik kecil</strong> di sebelah kanan not, itu artinya umurnya ditambahin setengah dari umur aslinya.</p>
+                <p>Misal ada not yang umurnya 2 detik, ditambahin titik, jadinya 3 detik (2 + setengahnya 2). Titik ini kayak waktu pas kita mau pisah pulang, terus ada yang bilang <span class="highlight">"Bentar, lima menit lagi ya peluknya..."</span> Bikin durasinya makin panjang dan manis.</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="note-btn" onclick="switchTab('modul3')">Makin seru nih, lanjut Modul 3! →</button>
+            </div>
+        </section>
+
+        <!-- MODUL 3 -->
+        <section id="modul3" class="content-section">
+            <div class="hero-banner" style="background-image: url('https://images.pexels.com/photos/164810/pexels-photo-164810.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="hero-overlay"></div>
+                <div class="hero-text">
+                    <h1>Harmoni & Rasa 🫂</h1>
+                    <p>"Bukan soal satu suara aja, tapi gimana semuanya menyatu jadi sempurna."</p>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>1. Tangga Rasa (Major & Minor Scales)</h2>
+                <p>Di teori musik, kumpulan nada itu disebut <em>Scale</em> (Tangga nada). Yang paling terkenal ada dua macam yang ngebentuk emosi sebuah lagu:</p>
+                <div class="highlight-box">
+                    <ul>
+                        <li><strong>Mayor (Major):</strong> Jarak nadanya bikin bunyinya kedengeran <strong>bahagia, cerah, dan penuh harapan</strong>. Kayak pas aku lagi ngeliatin kamu ketawa.</li>
+                        <li><strong>Minor:</strong> Jarak nadanya dibikin agak rapet, bunyinya jadi <strong>sedih, melankolis, atau misterius</strong>. Kayak pas kita lagi kangen berat gara-gara LDR.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h2>2. Saling Mengisi (Chord Progression)</h2>
+                <p>Lagu nggak cuma diam di satu Akor aja, dia pindah-pindah (Progressions). Kadang dari nada dasar (Rumah), pergi ke nada yang bikin tegang (Konflik), lalu balik lagi ke nada dasar dengan lega (Resolusi).</p>
+                <p>Sama banget kan kayak hubungan? Kalau nggak ada berantem kecilnya, nggak bakal tau rasanya seneng banget pas baikan. Semua pergerakan itu dibikin sengaja biar lagunya ada maknanya.</p>
+            </div>
+
+            <div style="text-align: center; margin-top: 4rem;">
+                <p style="font-size: 1.3rem; color: #fbcfe8; margin-bottom: 1rem;"><strong>Udah khatam kan teorinya? Sekarang buktiin ke aku! 👇</strong></p>
+                <button class="note-btn" onclick="switchTab('latihan')" style="font-size: 1.6rem; padding: 1.2rem 4rem;">Mulai Ujian Cinta ⚔️</button>
+            </div>
+        </section>
+
+        <!-- GAME -->
+        <section id="latihan" class="content-section">
+            <div class="hero-banner" style="height: 200px; background-image: url('https://images.pexels.com/photos/3756766/pexels-photo-3756766.jpeg?auto=compress&cs=tinysrgb&w=1200');">
+                <div class="hero-overlay"></div>
+                <div class="hero-text">
+                    <h1>Tebak Nada Quest! 🎮</h1>
+                    <p>Selesaiin semua stage buat buka surat cinta rahasia dari aku 🎁</p>
+                </div>
+            </div>
+
+            <div class="game-container">
+                <div class="level-header">
+                    <div class="level-title" id="level-text">Stage 1: Bayi Baru Lahir</div>
+                    <div class="hearts-container" id="hearts-display">🤍🤍🤍🤍🤍</div>
+                </div>
+
+                <svg id="staff-svg" width="450" height="200" viewBox="0 0 400 180">
+                    <line x1="20" y1="40" x2="380" y2="40" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="20" y1="60" x2="380" y2="60" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="20" y1="80" x2="380" y2="80" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="20" y1="100" x2="380" y2="100" stroke="#1e293b" stroke-width="2"/>
+                    <line x1="20" y1="120" x2="380" y2="120" stroke="#1e293b" stroke-width="2"/>
+                    <text x="30" y="115" font-size="80" font-family="serif" fill="#0f172a">𝄞</text>
+
+                    <line id="ledger-line" x1="180" y1="140" x2="220" y2="140" stroke="#0f172a" stroke-width="2" display="none"/>
+                    <ellipse id="note-head" cx="200" cy="100" rx="12" ry="8" transform="rotate(-15 200 100)" fill="#db2777" />
+                    <line id="note-stem" x1="212" y1="100" x2="212" y2="50" stroke="#db2777" stroke-width="3" />
+                </svg>
+
+                <div id="feedback">Pilih jawabanmu di bawah bub...</div>
+
+                <div class="btn-container">
+                    <button class="note-btn" onclick="checkAnswer('C', event)">C</button>
+                    <button class="note-btn" onclick="checkAnswer('D', event)">D</button>
+                    <button class="note-btn" onclick="checkAnswer('E', event)">E</button>
+                    <button class="note-btn" onclick="checkAnswer('F', event)">F</button>
+                    <button class="note-btn" onclick="checkAnswer('G', event)">G</button>
+                    <button class="note-btn" onclick="checkAnswer('A', event)">A</button>
+                    <button class="note-btn" onclick="checkAnswer('B', event)">B</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- REWARD MODAL -->
+    <div id="reward-modal">
+        <div class="modal-content">
+            <h1 style="font-size: 3rem; margin-bottom: 0;">🎉</h1>
+            <h2 style="font-size: 2rem; color: #fff; margin-top: 1rem;">YEAAAY TAMAT KEREN!</h2>
+            <p style="font-size: 1.2rem; color: #fbcfe8; margin-bottom: 2rem;">
+                Pinter banget pacar akuuu! Udah jago sekarang baca notnya. Sini peluk online dulu 🫂💖
+            </p>
+            <div style="background: rgba(0,0,0,0.3); padding: 1.5rem; border-radius: 1rem; text-align: left; font-style: italic;">
+                "Semoga dengan ngerti teori ini, setiap liat not balok kamu selalu inget kalau ada aku yang selalu pengen jadi Middle C di hidup kamu, yang selalu nyeimbangin dan nyatuin kita Azeeekk... I love you! ❤️"
+            </div>
+            <button class="note-btn" onclick="closeReward()" style="margin-top: 2rem; width: 100%;">Tutup Surat Cinta</button>
+        </div>
+    </div>
+
+    <script>
+        const levelData = {
+            1: [
+                { name: 'C', cy: 140, ledger: true, stemUp: true },
+                { name: 'D', cy: 130, ledger: false, stemUp: true },
+                { name: 'E', cy: 120, ledger: false, stemUp: true }
+            ],
+            2: [
+                { name: 'F', cy: 110, ledger: false, stemUp: true },
+                { name: 'G', cy: 100, ledger: false, stemUp: true },
+                { name: 'A', cy: 90,  ledger: false, stemUp: true }
+            ],
+            3: [
+                { name: 'B', cy: 80,  ledger: false, stemUp: false },
+                { name: 'C', cy: 70,  ledger: false, stemUp: false },
+                { name: 'D', cy: 60,  ledger: false, stemUp: false },
+                { name: 'E', cy: 50,  ledger: false, stemUp: false },
+                { name: 'F', cy: 40,  ledger: false, stemUp: false }
+            ]
+        };
+
+        let currentLevel = 1;
+        let scoreInLevel = 0;
+        const targetScore = 5;
+        let currentNote = null;
+        let previousNote = null; 
+        let isTransitioning = false;
+
+        const levelNames = {
+            1: "Stage 1: Nada Lantai Bawah",
+            2: "Stage 2: Nada Lantai Tengah",
+            3: "Stage 3: Nada Lantai Atas",
+            4: "Boss Stage: Semuanya Diacak!"
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            if(tabId === 'modul1') navItems[0].classList.add('active');
+            if(tabId === 'modul2') navItems[1].classList.add('active');
+            if(tabId === 'modul3') navItems[2].classList.add('active');
+            if(tabId === 'latihan') {
+                navItems[3].classList.add('active');
+                if(!currentNote) generateQuestion(); 
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateUI() {
+            document.getElementById('level-text').innerText = levelNames[currentLevel];
+            let hearts = "";
+            for(let i=0; i<targetScore; i++) {
+                hearts += (i < scoreInLevel) ? "❤️" : "🤍";
+            }
+            document.getElementById('hearts-display').innerText = hearts;
+        }
+
+        function generateQuestion() {
+            isTransitioning = false;
+            document.getElementById('feedback').innerText = 'Pilih jawabanmu di bawah bub...';
+            document.getElementById('feedback').style.color = '#cbd5e1';
+            
+            updateUI();
+
+            let pool = [];
+            if (currentLevel === 4) {
+                pool = [...levelData[1], ...levelData[2], ...levelData[3]];
+            } else {
+                pool = levelData[currentLevel];
+            }
+            
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * pool.length);
+            } while (previousNote && pool[randomIndex] === previousNote && pool.length > 1);
+
+            currentNote = pool[randomIndex];
+            previousNote = currentNote;
+
+            const noteHead = document.getElementById('note-head');
+            noteHead.setAttribute('cy', currentNote.cy);
+            noteHead.setAttribute('transform', `rotate(-15 200 ${currentNote.cy})`);
+
+            const noteStem = document.getElementById('note-stem');
+            if (currentNote.stemUp) {
+                noteStem.setAttribute('x1', '212'); noteStem.setAttribute('y1', currentNote.cy);
+                noteStem.setAttribute('x2', '212'); noteStem.setAttribute('y2', currentNote.cy - 45);
+            } else {
+                noteStem.setAttribute('x1', '188'); noteStem.setAttribute('y1', currentNote.cy);
+                noteStem.setAttribute('x2', '188'); noteStem.setAttribute('y2', currentNote.cy + 45);
+            }
+
+            const ledgerLine = document.getElementById('ledger-line');
+            ledgerLine.setAttribute('display', currentNote.ledger ? 'block' : 'none');
+        }
+
+        function spawnEmojis(x, y) {
+            for(let i=0; i<3; i++) {
+                const el = document.createElement('div');
+                el.innerHTML = '💖';
+                el.className = 'floating-emoji';
+                el.style.left = (x + (Math.random() * 60 - 30)) + 'px';
+                el.style.top = (y + (Math.random() * 40 - 20)) + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1500);
+            }
+        }
+
+        function checkAnswer(chosenNote, event) {
+            if(isTransitioning) return;
+            isTransitioning = true;
+            const feedbackEl = document.getElementById('feedback');
+            
+            if (chosenNote === currentNote.name) {
+                scoreInLevel++;
+                spawnEmojis(event.clientX, event.clientY);
+                
+                if (scoreInLevel >= targetScore) {
+                    if (currentLevel < 4) {
+                        feedbackEl.innerText = "YAAAY LEVEL UP! 🎉 Naik level nih pacarku!";
+                        feedbackEl.style.color = '#8b5cf6';
+                        currentLevel++;
+                        scoreInLevel = 0;
+                        setTimeout(generateQuestion, 2000);
+                    } else {
+                        updateUI();
+                        document.getElementById('reward-modal').style.display = 'flex';
+                    }
+                } else {
+                    feedbackEl.innerText = ["Ih pinter banget Pacar ak! ❤️", "Bener sayang! 🥰", "WEYYY JAGOOO! ✨"][Math.floor(Math.random()*3)];
+                    feedbackEl.style.color = 'var(--success)';
+                    setTimeout(generateQuestion, 1000);
+                }
+            } else {
+                feedbackEl.innerText = `Salah Bubb 🥺 Coba lagi ya.`;
+                feedbackEl.style.color = 'var(--error)';
+                setTimeout(() => {
+                    isTransitioning = false;
+                    feedbackEl.innerText = 'Coba tebak lagi...';
+                    feedbackEl.style.color = '#cbd5e1';
+                }, 2000);
+            }
+        }
+
+        function closeReward() {
+            document.getElementById('reward-modal').style.display = 'none';
+            currentLevel = 1;
+            scoreInLevel = 0;
+            previousNote = null;
+            generateQuestion();
+        }
+    </script>
+</body>
+</html>
